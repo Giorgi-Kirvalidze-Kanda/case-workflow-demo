@@ -9,6 +9,7 @@
   "dependencies": {
     "@demo/contracts": "*",
     "@temporalio/client": "1.27.0",
+    "@temporalio/common": "1.27.0",
     "amqplib": "^2.4.3",
     "express": "^5.3.0",
     "pg": "^8.23.1",
