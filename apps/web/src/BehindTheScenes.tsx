@@ -3,13 +3,31 @@ import { useEffect, useState } from 'react';
 import { type CaseDetails, type LmsMode, useLms, useLmsControl } from './api.ts';
 
 const WAITING: Record<CaseStatus, { title: string; text: string }> = {
-  records_review: { title: 'Waiting for an update', text: 'acceptRecords or requestRecords. The case can wait here for weeks without using a worker.' },
-  records_requested: { title: 'Waiting for an update', text: 'addRecords, sent when the doctor uploads the files.' },
+  records_review: {
+    title: 'Waiting for an update',
+    text: 'acceptRecords or requestRecords. The case can wait here for weeks without using a worker.',
+  },
+  records_requested: {
+    title: 'Waiting for an update',
+    text: 'addRecords, sent when the doctor uploads the files.',
+  },
   designing: { title: 'Waiting for an update', text: 'uploadDesign, sent when the lab finishes a version.' },
-  doctor_review: { title: 'Waiting for an update, with a timer', text: 'reviewDesign. If the doctor stays quiet, the timer sends up to three reminders and then asks the lab to call.' },
-  ordering: { title: 'Running an activity', text: 'createLmsOrder calls the LMS with the case ID as its idempotency key.' },
-  ordered: { title: 'Waiting for a signal', text: 'lmsEventReceived. It comes from the LMS webhook, through RabbitMQ.' },
-  in_production: { title: 'Waiting for a signal', text: 'lmsEventReceived. Repeated and late events are ignored.' },
+  doctor_review: {
+    title: 'Waiting for an update, with a timer',
+    text: 'reviewDesign. If the doctor stays quiet, the timer sends up to three reminders and then asks the lab to call.',
+  },
+  ordering: {
+    title: 'Running an activity',
+    text: 'createLmsOrder calls the LMS with the case ID as its idempotency key.',
+  },
+  ordered: {
+    title: 'Waiting for a signal',
+    text: 'lmsEventReceived. It comes from the LMS webhook, through RabbitMQ.',
+  },
+  in_production: {
+    title: 'Waiting for a signal',
+    text: 'lmsEventReceived. Repeated and late events are ignored.',
+  },
   shipped: { title: 'Workflow completed', text: 'The full history stays in Temporal.' },
   cancelled: { title: 'Workflow completed', text: 'If an order existed, it was cancelled in the LMS too.' },
 };
@@ -17,7 +35,11 @@ const WAITING: Record<CaseStatus, { title: string; text: string }> = {
 const MODES: { value: LmsMode; label: string; text: string }[] = [
   { value: 'online', label: 'Works', text: 'Orders go through the first time.' },
   { value: 'offline', label: 'Offline', text: 'Orders retry until it is back.' },
-  { value: 'drops_responses', label: 'Loses its answer', text: 'It saves the order but we never hear back. The retry must not create a second one.' },
+  {
+    value: 'drops_responses',
+    label: 'Loses its answer',
+    text: 'It saves the order but we never hear back. The retry must not create a second one.',
+  },
 ];
 
 export function BehindTheScenes({ details }: { details: CaseDetails }) {
@@ -39,7 +61,11 @@ export function BehindTheScenes({ details }: { details: CaseDetails }) {
             <NextAttempt at={retrying.nextAttemptAt} />
           </p>
         )}
-        <a href={`http://localhost:8233/namespaces/default/workflows/case-${details.case.id}`} target="_blank" rel="noreferrer">
+        <a
+          href={`http://localhost:8233/namespaces/default/workflows/case-${details.case.id}`}
+          target="_blank"
+          rel="noreferrer"
+        >
           Open this workflow in Temporal
         </a>
       </section>

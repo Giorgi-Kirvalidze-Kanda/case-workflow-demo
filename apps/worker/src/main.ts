@@ -5,9 +5,13 @@ import pg from 'pg';
 import { createCaseActivities } from './activities/cases.ts';
 import { createLmsActivities } from './activities/lms.ts';
 
-const db = new pg.Pool({ connectionString: process.env.DATABASE_URL ?? 'postgres://demo:demo@localhost:5432/demo' });
+const db = new pg.Pool({
+  connectionString: process.env.DATABASE_URL ?? 'postgres://demo:demo@localhost:5432/demo',
+});
 db.on('error', (error) => console.error('Idle database connection failed', error.message));
-const connection = await NativeConnection.connect({ address: process.env.TEMPORAL_ADDRESS ?? 'localhost:7233' });
+const connection = await NativeConnection.connect({
+  address: process.env.TEMPORAL_ADDRESS ?? 'localhost:7233',
+});
 
 const worker = await Worker.create({
   connection,

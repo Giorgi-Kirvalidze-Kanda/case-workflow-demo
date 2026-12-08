@@ -11,11 +11,13 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "npm test -w apps/worker"
+    "test": "npm test -w apps/worker",
+    "format": "prettier --write ."
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.7",
+    "prettier": "^3.10.2",
     "typescript": "^7.0.2"
   }
 }

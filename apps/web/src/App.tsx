@@ -32,15 +32,25 @@ export function App() {
         <button className="primary" onClick={submitCase} disabled={submit.isPending}>
           Submit a sample case
         </button>
-        {submit.error && <p className="error" role="alert">{submit.error.message}</p>}
-        {isError && <p className="error" role="alert">The API is not answering. Check that the containers are running.</p>}
+        {submit.error && (
+          <p className="error" role="alert">
+            {submit.error.message}
+          </p>
+        )}
+        {isError && (
+          <p className="error" role="alert">
+            The API is not answering. Check that the containers are running.
+          </p>
+        )}
         <ul>
           {cases.map((item) => (
             <li key={item.id}>
               <button aria-current={item.id === current} onClick={() => setSelected(item.id)}>
                 <strong>{item.patientRef}</strong>
                 <span className="muted">{item.appliance}</span>
-                <span className={`case-status ${turnOf[item.status] ?? 'finished'}`}>{statusLabel[item.status]}</span>
+                <span className={`case-status ${turnOf[item.status] ?? 'finished'}`}>
+                  {statusLabel[item.status]}
+                </span>
               </button>
             </li>
           ))}
@@ -50,7 +60,10 @@ export function App() {
         {current ? (
           <CaseView key={current} id={current} />
         ) : (
-          <p className="empty">Submit a sample case. You play the doctor, the lab and the LMS, and the screen always shows whose turn it is.</p>
+          <p className="empty">
+            Submit a sample case. You play the doctor, the lab and the LMS, and the screen always shows whose
+            turn it is.
+          </p>
         )}
       </main>
     </div>

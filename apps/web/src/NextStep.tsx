@@ -18,9 +18,17 @@ export function NextStep({ details, action }: Props) {
     <section className={`next-step ${turn ?? 'finished'}`}>
       <p className="turn">{turn ? `${actorLabel[turn]}'s turn` : 'Finished'}</p>
       <Step details={details} action={action} />
-      {action.error && <p className="error" role="alert">{action.error.message}</p>}
+      {action.error && (
+        <p className="error" role="alert">
+          {action.error.message}
+        </p>
+      )}
       {CANCELLABLE.includes(item.status) && (
-        <button className="quiet" disabled={action.busy} onClick={() => action.run('cancel', { reason: 'Treatment plan changed' })}>
+        <button
+          className="quiet"
+          disabled={action.busy}
+          onClick={() => action.run('cancel', { reason: 'Treatment plan changed' })}
+        >
           Cancel this case as the doctor
         </button>
       )}
@@ -53,7 +61,11 @@ function Step({ details, action }: Props) {
       return (
         <Layout title="Send the missing records" text="The lab wrote:">
           <blockquote>{item.recordsRequest}</blockquote>
-          <button className="primary" disabled={action.busy} onClick={() => action.run('add-records', { files: ['cbct-scan.dcm'] })}>
+          <button
+            className="primary"
+            disabled={action.busy}
+            onClick={() => action.run('add-records', { files: ['cbct-scan.dcm'] })}
+          >
             Add cbct-scan.dcm
           </button>
         </Layout>
@@ -62,9 +74,17 @@ function Step({ details, action }: Props) {
       return (
         <Layout
           title="Design the appliance"
-          text={item.changeRequest ? 'The doctor asked for changes:' : 'Send the first version to the doctor when it is ready.'}
+          text={
+            item.changeRequest
+              ? 'The doctor asked for changes:'
+              : 'Send the first version to the doctor when it is ready.'
+          }
         >
-          {item.changeRequest ? <blockquote>{item.changeRequest}</blockquote> : <Files names={item.records} />}
+          {item.changeRequest ? (
+            <blockquote>{item.changeRequest}</blockquote>
+          ) : (
+            <Files names={item.records} />
+          )}
           <button
             className="primary"
             disabled={action.busy}
@@ -82,7 +102,11 @@ function Step({ details, action }: Props) {
           text="Production starts only after the doctor agrees."
           aside={<ApplianceDrawing appliance={item.appliance} version={version} />}
         >
-          <button className="primary" disabled={action.busy} onClick={() => action.run('review-design', { version, decision: 'approve' })}>
+          <button
+            className="primary"
+            disabled={action.busy}
+            onClick={() => action.run('review-design', { version, decision: 'approve' })}
+          >
             Approve design
           </button>
           <TextAction
@@ -90,7 +114,9 @@ function Step({ details, action }: Props) {
             initial="A little wider, please"
             button="Request changes"
             busy={action.busy}
-            onSubmit={(comment) => action.run('review-design', { version, decision: 'request_changes', comment })}
+            onSubmit={(comment) =>
+              action.run('review-design', { version, decision: 'request_changes', comment })
+            }
           />
         </Layout>
       );
@@ -129,7 +155,10 @@ function Ordering({ item }: { item: CaseSnapshot }) {
       aside={<ApplianceDrawing appliance={item.appliance} version={item.design!.version} />}
     >
       {lms.data?.mode === 'offline' && (
-        <button className="primary" onClick={() => control.mutate({ path: 'mode', body: { mode: 'online' } })}>
+        <button
+          className="primary"
+          onClick={() => control.mutate({ path: 'mode', body: { mode: 'online' } })}
+        >
           Bring the LMS back online
         </button>
       )}
@@ -173,7 +202,17 @@ function OrderSummary({ caseId }: { caseId: string }) {
   );
 }
 
-function Layout({ title, text, aside, children }: { title: string; text: string; aside?: ReactNode; children?: ReactNode }) {
+function Layout({
+  title,
+  text,
+  aside,
+  children,
+}: {
+  title: string;
+  text: string;
+  aside?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <div className="step">
       <div className="step-body">
@@ -189,7 +228,9 @@ function Layout({ title, text, aside, children }: { title: string; text: string;
 function Files({ names }: { names: string[] }) {
   return (
     <ul className="files">
-      {names.map((name) => <li key={name}>{name}</li>)}
+      {names.map((name) => (
+        <li key={name}>{name}</li>
+      ))}
     </ul>
   );
 }
@@ -212,7 +253,14 @@ function TextAction({ label, initial, button, busy, onSubmit }: TextActionProps)
     <form onSubmit={submit}>
       <label htmlFor="text-action">{label}</label>
       <div>
-        <input id="text-action" value={text} onChange={(event) => setText(event.target.value)} maxLength={400} required pattern=".*\S.*" />
+        <input
+          id="text-action"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          maxLength={400}
+          required
+          pattern=".*\S.*"
+        />
         <button disabled={busy}>{button}</button>
       </div>
     </form>

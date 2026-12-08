@@ -13,7 +13,9 @@ export function CaseView({ id }: { id: string }) {
     const notSavedYet = !error || (error instanceof RequestError && error.status === 404);
     return (
       <p className="empty">
-        {notSavedYet ? 'Temporal has the case. It shows up here as soon as a worker picks it up.' : error.message}
+        {notSavedYet
+          ? 'Temporal has the case. It shows up here as soon as a worker picks it up.'
+          : error.message}
       </p>
     );
   }
@@ -22,7 +24,9 @@ export function CaseView({ id }: { id: string }) {
     <>
       <header>
         <h2>{data.case.appliance}</h2>
-        <p>Patient {data.case.patientRef}, {data.case.clinic}</p>
+        <p>
+          Patient {data.case.patientRef}, {data.case.clinic}
+        </p>
       </header>
       <Route item={data.case} />
       <div className="workspace">
@@ -39,12 +43,19 @@ function Route({ item }: { item: CaseSnapshot }) {
   const current = stationOf[item.status];
   return (
     <section className="route" aria-label="Case progress">
-      <div className={`tray ${turnOf[item.status] ?? 'finished'}`} style={{ '--station': current } as CSSProperties}>
+      <div
+        className={`tray ${turnOf[item.status] ?? 'finished'}`}
+        style={{ '--station': current } as CSSProperties}
+      >
         {item.patientRef}
       </div>
       <ol>
         {STATIONS.map((station, index) => (
-          <li key={station} className={index < current ? 'done' : undefined} aria-current={index === current ? 'step' : undefined}>
+          <li
+            key={station}
+            className={index < current ? 'done' : undefined}
+            aria-current={index === current ? 'step' : undefined}
+          >
             {station}
           </li>
         ))}
@@ -55,7 +66,12 @@ function Route({ item }: { item: CaseSnapshot }) {
 
 function History({ details }: { details: CaseDetails }) {
   const entries = [
-    ...details.events.map((event) => ({ key: String(event.revision), at: event.at, who: event.actor, text: event.message })),
+    ...details.events.map((event) => ({
+      key: String(event.revision),
+      at: event.at,
+      who: event.actor,
+      text: event.message,
+    })),
     ...details.notifications.map((item) => ({
       key: item.key,
       at: item.sentAt,

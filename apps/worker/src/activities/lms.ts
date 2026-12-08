@@ -18,7 +18,10 @@ export function createLmsActivities(lmsUrl: string): LmsActivities {
       // The case ID never changes between attempts, so a retry gets the same order back.
       const response = await post('/orders', order, { 'idempotency-key': `create-order:${order.caseId}` });
       if (!response.ok) {
-        throw ApplicationFailure.nonRetryable(`LMS rejected the order: ${await response.text()}`, 'LmsRejected');
+        throw ApplicationFailure.nonRetryable(
+          `LMS rejected the order: ${await response.text()}`,
+          'LmsRejected',
+        );
       }
       const { orderId } = (await response.json()) as { orderId: string };
       return { orderId };
@@ -28,7 +31,10 @@ export function createLmsActivities(lmsUrl: string): LmsActivities {
       const response = await post(`/orders/${encodeURIComponent(orderId)}/cancel`);
       if (response.ok) return 'cancelled';
       if (response.status === 409) return 'too_late';
-      throw ApplicationFailure.nonRetryable(`LMS could not cancel the order: ${await response.text()}`, 'LmsRejected');
+      throw ApplicationFailure.nonRetryable(
+        `LMS could not cancel the order: ${await response.text()}`,
+        'LmsRejected',
+      );
     },
   };
 }

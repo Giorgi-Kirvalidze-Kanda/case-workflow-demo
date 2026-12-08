@@ -37,7 +37,8 @@ app.options('/{*path}', (_req, res) => void res.sendStatus(204));
 app.get('/simulator', (_req, res) => void res.json({ mode, orders: [...orders.values()] }));
 app.post('/simulator/mode', (req, res) => {
   const requested = req.body?.mode;
-  if (!['online', 'offline', 'drops_responses'].includes(requested)) return void res.status(400).send('Unknown mode');
+  if (!['online', 'offline', 'drops_responses'].includes(requested))
+    return void res.status(400).send('Unknown mode');
   mode = requested;
   res.json({ mode });
 });
@@ -111,7 +112,10 @@ async function deliver(event: LmsEvent) {
       headers: { 'content-type': 'application/json', 'x-lms-signature': signature },
       body,
       signal: AbortSignal.timeout(5_000),
-    }).then((response) => response.ok, () => false);
+    }).then(
+      (response) => response.ok,
+      () => false,
+    );
     if (delivered) return;
     await new Promise((resolve) => setTimeout(resolve, attempt * 1_000));
   }

@@ -23,20 +23,28 @@ export interface LmsState {
 }
 
 export class RequestError extends Error {
-  constructor(message: string, readonly status: number) {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
     super(message);
   }
 }
 
 async function request<T>(url: string, body?: unknown, idempotencyKey?: string): Promise<T> {
-  const response = await fetch(url, body === undefined ? {} : {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      ...(idempotencyKey && { 'idempotency-key': idempotencyKey }),
-    },
-    body: JSON.stringify(body),
-  });
+  const response = await fetch(
+    url,
+    body === undefined
+      ? {}
+      : {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            ...(idempotencyKey && { 'idempotency-key': idempotencyKey }),
+          },
+          body: JSON.stringify(body),
+        },
+  );
   const content = await response.text();
   if (!response.ok) {
     let message = content;
@@ -49,7 +57,11 @@ async function request<T>(url: string, body?: unknown, idempotencyKey?: string):
 }
 
 export const useCases = () =>
-  useQuery({ queryKey: ['cases'], queryFn: () => request<CaseSnapshot[]>('/api/cases'), refetchInterval: 1_500 });
+  useQuery({
+    queryKey: ['cases'],
+    queryFn: () => request<CaseSnapshot[]>('/api/cases'),
+    refetchInterval: 1_500,
+  });
 
 export const useCase = (id: string) =>
   useQuery({
@@ -60,7 +72,11 @@ export const useCase = (id: string) =>
   });
 
 export const useLms = () =>
-  useQuery({ queryKey: ['lms'], queryFn: () => request<LmsState>(`${LMS_URL}/simulator`), refetchInterval: 1_000 });
+  useQuery({
+    queryKey: ['lms'],
+    queryFn: () => request<LmsState>(`${LMS_URL}/simulator`),
+    refetchInterval: 1_000,
+  });
 
 export function useSubmitCase(onSubmitted: (id: string) => void) {
   const queryClient = useQueryClient();
@@ -91,7 +107,8 @@ export function useCaseAction(id: string) {
 export function useLmsControl() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ path, body = {} }: { path: string; body?: object }) => request(`${LMS_URL}/simulator/${path}`, body),
+    mutationFn: ({ path, body = {} }: { path: string; body?: object }) =>
+      request(`${LMS_URL}/simulator/${path}`, body),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['lms'] }),
   });
 }

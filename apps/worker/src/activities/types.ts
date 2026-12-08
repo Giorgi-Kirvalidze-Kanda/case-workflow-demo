@@ -6,6 +6,10 @@ export interface CaseActivities {
 }
 
 export interface LmsActivities {
-  createLmsOrder(order: { caseId: string; appliance: string; designFile: string }): Promise<{ orderId: string }>;
+  createLmsOrder(order: {
+    caseId: string;
+    appliance: string;
+    designFile: string;
+  }): Promise<{ orderId: string }>;
   cancelLmsOrder(orderId: string): Promise<'cancelled' | 'too_late'>;
 }

@@ -4,7 +4,10 @@ import { LMS_EVENTS_DEAD_LETTERS, LMS_EVENTS_EXCHANGE, LMS_EVENTS_QUEUE } from '
 /** Both sides declare the same setup, so it doesn't matter which one starts first. */
 export async function declareLmsEvents(channel: Channel) {
   await channel.assertExchange(LMS_EVENTS_EXCHANGE, 'topic', { durable: true });
-  await channel.assertQueue(LMS_EVENTS_DEAD_LETTERS, { durable: true, arguments: { 'x-queue-type': 'quorum' } });
+  await channel.assertQueue(LMS_EVENTS_DEAD_LETTERS, {
+    durable: true,
+    arguments: { 'x-queue-type': 'quorum' },
+  });
   await channel.assertQueue(LMS_EVENTS_QUEUE, {
     durable: true,
     arguments: {

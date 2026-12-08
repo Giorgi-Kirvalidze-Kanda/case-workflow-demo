@@ -18,7 +18,8 @@ function describe(error: unknown): [number, string] {
   if (error instanceof z.ZodError) return [400, z.prettifyError(error)];
   if (error instanceof SyntaxError) return [400, 'The request is not valid JSON'];
   if (error instanceof WorkflowUpdateFailedError) {
-    if (error.cause instanceof ApplicationFailure && error.cause.type === 'NotAllowed') return [409, error.cause.message];
+    if (error.cause instanceof ApplicationFailure && error.cause.type === 'NotAllowed')
+      return [409, error.cause.message];
     return [502, 'The LMS is not answering. Try again in a moment.'];
   }
   if (error instanceof WorkflowUpdateRPCTimeoutOrCancelledError) {
