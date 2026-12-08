@@ -81,6 +81,7 @@ a { color: var(--carbon); font-weight: 600; }
   border-radius: 3px 3px 10px 10px;
   background: var(--carbon);
   color: white;
+  white-space: nowrap;
   font-weight: 700;
   transition: left 600ms cubic-bezier(0.3, 0.9, 0.3, 1);
 }
@@ -112,7 +113,7 @@ fieldset input { accent-color: var(--carbon); }
 
 @media (max-width: 900px) {
   .app { grid-template-columns: minmax(0, 1fr); }
-  main { padding-inline: 1rem; }
+  main { padding-inline: 1.25rem; }
   .empty { padding-top: 1rem; }
   .cases ul { max-height: 12rem; overflow: auto; }
   .panels { grid-template-columns: minmax(0, 1fr); }
