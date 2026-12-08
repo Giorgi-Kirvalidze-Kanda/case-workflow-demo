@@ -6,10 +6,12 @@
   "exports": {
     ".": "./src/case.ts",
     "./workflow": "./src/workflow.ts",
-    "./lms-events": "./src/lms-events.ts"
+    "./lms-events": "./src/lms-events.ts",
+    "./lms-topology": "./src/lms-topology.ts"
   },
   "dependencies": {
     "@temporalio/workflow": "1.27.0",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "amqplib": "^2.4.3"
   }
 }
