@@ -5,7 +5,11 @@
   "type": "module",
   "exports": {
     ".": "./src/case.ts",
-    "./workflow": "./src/workflow.ts"
+    "./workflow": "./src/workflow.ts",
+    "./lms-events": "./src/lms-events.ts"
   },
-  "dependencies": { "@temporalio/workflow": "1.27.0" }
+  "dependencies": {
+    "@temporalio/workflow": "1.27.0",
+    "zod": "^4.6.7"
+  }
 }

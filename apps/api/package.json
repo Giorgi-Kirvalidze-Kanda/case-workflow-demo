@@ -1,0 +1,8 @@
+{
+  "name": "@demo/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "tsx src/main.ts" },
+  "dependencies": { "@demo/contracts": "*", "@temporalio/client": "1.27.0", "amqplib": "^2.4.3", "express": "^5.3.0", "pg": "^8.23.1", "tsx": "^4.23.15", "zod": "^4.6.7" }
+}
