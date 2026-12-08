@@ -11,7 +11,7 @@ import {
   uploadDesign,
 } from '@demo/contracts/workflow';
 import type { CaseSnapshot } from '@demo/contracts';
-import { type Client, WorkflowNotFoundError } from '@temporalio/client';
+import { type Client, type WorkflowHandle, WorkflowNotFoundError } from '@temporalio/client';
 import type { UpdateDefinition } from '@temporalio/common';
 import { tsToMs } from '@temporalio/common/lib/time';
 import { type Request, Router } from 'express';
@@ -27,7 +27,15 @@ const designReview = z.discriminatedUnion('decision', [
   z.object({ version: z.number().int(), decision: z.literal('request_changes'), comment: text }),
 ]);
 
-export function caseRoutes({ temporal, db, reminderAfterMs }: { temporal: Client; db: Pool; reminderAfterMs: number }) {
+export function caseRoutes({
+  temporal,
+  db,
+  reminderAfterMs,
+}: {
+  temporal: Client;
+  db: Pool;
+  reminderAfterMs: number;
+}) {
   const router = Router();
   router.param('id', (_req, res, next, id) => {
     if (z.uuid().safeParse(id).success) next();
@@ -56,7 +64,9 @@ export function caseRoutes({ temporal, db, reminderAfterMs }: { temporal: Client
     const { id } = req.params;
     const [cases, events, notifications, pending] = await Promise.all([
       db.query('SELECT snapshot FROM cases WHERE id = $1', [id]),
-      db.query('SELECT revision, actor, message, at FROM case_events WHERE case_id = $1 ORDER BY revision', [id]),
+      db.query('SELECT revision, actor, message, at FROM case_events WHERE case_id = $1 ORDER BY revision', [
+        id,
+      ]),
       db.query(
         'SELECT key, recipient AS "to", message, sent_at AS "sentAt" FROM notifications WHERE case_id = $1 ORDER BY sent_at',
         [id],
@@ -64,37 +74,48 @@ export function caseRoutes({ temporal, db, reminderAfterMs }: { temporal: Client
       pendingActivities(temporal, id),
     ]);
     if (!cases.rows[0]) return void res.status(404).json({ error: 'Case not found' });
-    res.json({ case: cases.rows[0].snapshot, events: events.rows, notifications: notifications.rows, pending });
+    res.json({
+      case: cases.rows[0].snapshot,
+      events: events.rows,
+      notifications: notifications.rows,
+      pending,
+    });
   });
 
   router.post('/:id/accept-records', async (req, res) => {
-    res.json(await update(req, acceptRecords, []));
+    const updateId = req.get('idempotency-key');
+    res.json(await withCase(req.params.id, (item) => item.executeUpdate(acceptRecords, { updateId })));
   });
   router.post('/:id/request-records', async (req, res) => {
-    res.json(await update(req, requestRecords, [z.object({ message: text }).parse(req.body)]));
+    res.json(await update(req, requestRecords, z.object({ message: text }).parse(req.body)));
   });
   router.post('/:id/add-records', async (req, res) => {
-    res.json(await update(req, addRecords, [z.object({ files }).parse(req.body)]));
+    res.json(await update(req, addRecords, z.object({ files }).parse(req.body)));
   });
   router.post('/:id/upload-design', async (req, res) => {
-    res.json(await update(req, uploadDesign, [z.object({ fileName: text }).parse(req.body)]));
+    res.json(await update(req, uploadDesign, z.object({ fileName: text }).parse(req.body)));
   });
   router.post('/:id/review-design', async (req, res) => {
-    res.json(await update(req, reviewDesign, [designReview.parse(req.body)]));
+    res.json(await update(req, reviewDesign, designReview.parse(req.body)));
   });
   router.post('/:id/cancel', async (req, res) => {
-    res.json(await update(req, cancelCase, [z.object({ reason: text }).parse(req.body)]));
+    res.json(await update(req, cancelCase, z.object({ reason: text }).parse(req.body)));
   });
 
   /** Runs a workflow update. Repeating a request with the same key returns the first result. */
-  function update<Args extends [any?]>(
+  function update<Input>(
     req: Request<{ id: string }>,
-    definition: UpdateDefinition<CaseSnapshot, Args>,
-    args: Args,
-  ): Promise<CaseSnapshot> {
-    const handle = temporal.workflow.getHandle(caseWorkflowId(req.params.id));
+    definition: UpdateDefinition<CaseSnapshot, [Input]>,
+    input: Input,
+  ) {
+    const updateId = req.get('idempotency-key');
+    return withCase(req.params.id, (item) => item.executeUpdate(definition, { args: [input], updateId }));
+  }
+
+  /** Gives up after ten seconds, so the browser gets an answer when no worker is running. */
+  function withCase<Result>(id: string, run: (item: WorkflowHandle) => Promise<Result>) {
     return temporal.withDeadline(Date.now() + 10_000, () =>
-      handle.executeUpdate<CaseSnapshot, any>(definition, { args, updateId: req.get('idempotency-key') }),
+      run(temporal.workflow.getHandle(caseWorkflowId(id))),
     );
   }
 
