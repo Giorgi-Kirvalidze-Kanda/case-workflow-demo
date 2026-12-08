@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useCases, useSubmitCase } from './api.ts';
 import { CaseView } from './CaseView.tsx';
-import { statusLabel } from './status.ts';
+import { statusLabel, turnOf } from './status.ts';
 
 const EXAMPLES = [
   { clinic: 'Lakeside Orthodontics', appliance: 'Palatal expander' },
@@ -39,8 +39,8 @@ export function App() {
             <li key={item.id}>
               <button aria-current={item.id === current} onClick={() => setSelected(item.id)}>
                 <strong>{item.patientRef}</strong>
-                <span>{item.appliance}</span>
-                <span className="muted">{statusLabel[item.status]}</span>
+                <span className="muted">{item.appliance}</span>
+                <span className={`case-status ${turnOf[item.status] ?? 'finished'}`}>{statusLabel[item.status]}</span>
               </button>
             </li>
           ))}
@@ -50,7 +50,7 @@ export function App() {
         {current ? (
           <CaseView key={current} id={current} />
         ) : (
-          <p className="empty">Submit a sample case, then play the doctor, the lab and the LMS to move it along.</p>
+          <p className="empty">Submit a sample case. You play the doctor, the lab and the LMS, and the screen always shows whose turn it is.</p>
         )}
       </main>
     </div>

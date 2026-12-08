@@ -1,7 +1,9 @@
 import type { CaseSnapshot } from '@demo/contracts';
+import type { CSSProperties } from 'react';
 import { type CaseDetails, RequestError, useCase, useCaseAction } from './api.ts';
-import { ClinicPanel, LabPanel, LmsPanel } from './panels.tsx';
-import { STATIONS, stationOf, statusLabel } from './status.ts';
+import { BehindTheScenes } from './BehindTheScenes.tsx';
+import { NextStep } from './NextStep.tsx';
+import { actorLabel, STATIONS, stationOf, turnOf } from './status.ts';
 
 export function CaseView({ id }: { id: string }) {
   const { data, error } = useCase(id);
@@ -16,55 +18,28 @@ export function CaseView({ id }: { id: string }) {
     );
   }
 
-  const notices = (to: 'doctor' | 'lab') => data.notifications.filter((item) => item.to === to);
-
   return (
     <>
-      <header className="case-header">
-        <div>
-          <h2>{data.case.patientRef}</h2>
-          <p>{data.case.appliance} for {data.case.clinic}</p>
-        </div>
-        <a href={`http://localhost:8233/namespaces/default/workflows/case-${id}`} target="_blank" rel="noreferrer">
-          Open in Temporal
-        </a>
+      <header>
+        <h2>{data.case.appliance}</h2>
+        <p>Patient {data.case.patientRef}, {data.case.clinic}</p>
       </header>
-
-      <Route item={data.case} pending={data.pending} />
-      {action.error && <p className="error" role="alert">{action.error.message}</p>}
-
-      <div className="panels">
-        <ClinicPanel item={data.case} action={action} notices={notices('doctor')} />
-        <LabPanel item={data.case} action={action} notices={notices('lab')} />
-        <LmsPanel item={data.case} />
+      <Route item={data.case} />
+      <div className="workspace">
+        <NextStep key={data.case.status} details={data} action={action} />
+        <BehindTheScenes details={data} />
       </div>
-
-      <section className="history">
-        <h3>What happened</h3>
-        <ol>
-          {data.events.toReversed().map((event) => (
-            <li key={event.revision}>
-              <time dateTime={event.at}>{new Date(event.at).toLocaleTimeString('en-GB')}</time>
-              <span className={`actor ${event.actor}`}>{actorLabel[event.actor]}</span>
-              <span>{event.message}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <History details={data} />
     </>
   );
 }
 
-const actorLabel = { doctor: 'Doctor', lab: 'Lab', lms: 'LMS', system: 'Workflow' };
-
-function Route({ item, pending }: { item: CaseSnapshot; pending: CaseDetails['pending'] }) {
-  const retrying = pending.find((activity) => activity.attempt > 1);
-  if (item.status === 'cancelled') return <p className="route-cancelled">This case was cancelled.</p>;
-
+function Route({ item }: { item: CaseSnapshot }) {
+  if (item.status === 'cancelled') return null;
   const current = stationOf[item.status];
   return (
     <section className="route" aria-label="Case progress">
-      <div className={retrying ? 'tray retrying' : 'tray'} style={{ '--station': current } as React.CSSProperties}>
+      <div className={`tray ${turnOf[item.status] ?? 'finished'}`} style={{ '--station': current } as CSSProperties}>
         {item.patientRef}
       </div>
       <ol>
@@ -74,14 +49,33 @@ function Route({ item, pending }: { item: CaseSnapshot; pending: CaseDetails['pe
           </li>
         ))}
       </ol>
-      <p className="route-status" aria-live="polite">
-        {statusLabel[item.status]}
-        {retrying && (
-          <span className="retry">
-            Attempt {retrying.attempt}. Last problem: {retrying.lastError}
-          </span>
-        )}
-      </p>
+    </section>
+  );
+}
+
+function History({ details }: { details: CaseDetails }) {
+  const entries = [
+    ...details.events.map((event) => ({ key: String(event.revision), at: event.at, who: event.actor, text: event.message })),
+    ...details.notifications.map((item) => ({
+      key: item.key,
+      at: item.sentAt,
+      who: 'system' as const,
+      text: `Message to the ${item.to}: ${item.message}`,
+    })),
+  ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+
+  return (
+    <section className="history">
+      <h3>What happened so far</h3>
+      <ol>
+        {entries.map(({ key, at, who, text }) => (
+          <li key={key}>
+            <time dateTime={at}>{new Date(at).toLocaleTimeString('en-GB')}</time>
+            <span className={`actor ${who}`}>{actorLabel[who]}</span>
+            <span>{text}</span>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

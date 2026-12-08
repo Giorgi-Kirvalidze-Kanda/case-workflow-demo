@@ -9,7 +9,7 @@ export interface CaseDetails {
   case: CaseSnapshot;
   events: CaseEvent[];
   notifications: { key: string; to: Extract<Actor, 'doctor' | 'lab'>; message: string; sentAt: string }[];
-  pending: { name: string; attempt: number; lastError?: string }[];
+  pending: { name: string; attempt: number; lastError?: string; nextAttemptAt?: number }[];
 }
 
 export interface LmsState {
