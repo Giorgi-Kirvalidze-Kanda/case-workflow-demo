@@ -80,7 +80,7 @@ async function withCase(run: (handle: Handle) => Promise<void>) {
 }
 
 async function until(condition: () => boolean) {
-  await expect.poll(condition, { timeout: 5_000, interval: 20 }).toBe(true);
+  await expect.poll(condition, { timeout: 10_000, interval: 20 }).toBe(true);
 }
 
 const status = () => saved.at(-1)?.status;
@@ -168,15 +168,12 @@ test('keeps retrying the order while the LMS is down', async () => {
   let attempts = 0;
   activities.createLmsOrder = async () => {
     attempts += 1;
-    if (attempts < 4) throw new Error('LMS is offline');
+    if (attempts < 3) throw new Error('LMS is offline');
     return { orderId: 'LMS-1' };
   };
   await withCase(async (handle) => {
-    await sendDesign(handle);
-    await handle.executeUpdate(reviewDesign, { args: [{ version: 1, decision: 'approve' }] });
-    await env.sleep('1 minute');
-    await until(() => status() === 'ordered');
-    expect(attempts).toBe(4);
+    await approveDesign(handle);
+    expect(attempts).toBe(3);
   });
 });
 

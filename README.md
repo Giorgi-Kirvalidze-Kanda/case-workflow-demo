@@ -14,7 +14,7 @@ docker compose up --build
 - Temporal UI: http://localhost:8233
 - RabbitMQ: http://localhost:15672 (guest / guest)
 
-Tests need Node 22: `npm ci && npm test`. They skip time, so two weeks of reminders take milliseconds.
+Tests need Node 22: `npm ci && npm test`. The reminder test skips time, so two weeks pass in a moment.
 
 ## Things to try
 
