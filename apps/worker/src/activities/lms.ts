@@ -1,4 +1,5 @@
 import { ApplicationFailure } from '@temporalio/common';
+
 import type { LmsActivities } from './types.ts';
 
 export function createLmsActivities(lmsUrl: string): LmsActivities {

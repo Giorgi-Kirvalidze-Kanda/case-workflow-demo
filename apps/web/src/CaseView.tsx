@@ -1,9 +1,11 @@
-import type { CaseSnapshot } from '@demo/contracts';
 import type { CSSProperties } from 'react';
-import { type CaseDetails, RequestError, useCase, useCaseAction } from './api.ts';
+
+import type { CaseSnapshot } from '@demo/contracts';
+
+import { RequestError, useCase, useCaseAction, type CaseDetails } from './api.ts';
 import { BehindTheScenes } from './BehindTheScenes.tsx';
 import { NextStep } from './NextStep.tsx';
-import { actorLabel, STATIONS, stationOf, turnOf } from './status.ts';
+import { actorLabel, stationOf, STATIONS, turnOf } from './status.ts';
 
 export function CaseView({ id }: { id: string }) {
   const { data, error } = useCase(id);

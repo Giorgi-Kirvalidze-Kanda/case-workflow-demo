@@ -1,4 +1,5 @@
 import type { Channel } from 'amqplib';
+
 import { LMS_EVENTS_DEAD_LETTERS, LMS_EVENTS_EXCHANGE, LMS_EVENTS_QUEUE } from './lms-events.ts';
 
 /** Both sides declare the same setup, so it doesn't matter which one starts first. */

@@ -1,9 +1,12 @@
 import { fileURLToPath } from 'node:url';
-import { declareLmsEvents } from '@demo/contracts/lms-topology';
+
 import { Client, Connection } from '@temporalio/client';
 import amqp from 'amqplib';
 import express from 'express';
 import pg from 'pg';
+
+import { declareLmsEvents } from '@demo/contracts/lms-topology';
+
 import { caseRoutes } from './case-routes.ts';
 import { handleErrors } from './errors.ts';
 import { lmsWebhook } from './lms-webhook.ts';

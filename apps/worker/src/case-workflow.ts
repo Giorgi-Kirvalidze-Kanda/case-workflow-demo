@@ -1,14 +1,3 @@
-import type { Actor, CaseSnapshot, CaseStatus, LmsEvent, Notification } from '@demo/contracts';
-import {
-  acceptRecords,
-  addRecords,
-  cancelCase,
-  type CaseInput,
-  lmsEventReceived,
-  requestRecords,
-  reviewDesign,
-  uploadDesign,
-} from '@demo/contracts/workflow';
 import {
   allHandlersFinished,
   ApplicationFailure,
@@ -16,6 +5,19 @@ import {
   proxyActivities,
   setHandler,
 } from '@temporalio/workflow';
+
+import type { Actor, CaseSnapshot, CaseStatus, LmsEvent, Notification } from '@demo/contracts';
+import {
+  acceptRecords,
+  addRecords,
+  cancelCase,
+  lmsEventReceived,
+  requestRecords,
+  reviewDesign,
+  uploadDesign,
+  type CaseInput,
+} from '@demo/contracts/workflow';
+
 import type { CaseActivities, LmsActivities } from './activities/types.ts';
 
 const MAX_REMINDERS = 3;

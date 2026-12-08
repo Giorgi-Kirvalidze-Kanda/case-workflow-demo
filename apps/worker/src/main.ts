@@ -1,7 +1,10 @@
 import { fileURLToPath } from 'node:url';
-import { CASE_TASK_QUEUE } from '@demo/contracts/workflow';
+
 import { NativeConnection, Worker } from '@temporalio/worker';
 import pg from 'pg';
+
+import { CASE_TASK_QUEUE } from '@demo/contracts/workflow';
+
 import { createCaseActivities } from './activities/cases.ts';
 import { createLmsActivities } from './activities/lms.ts';
 

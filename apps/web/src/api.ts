@@ -1,5 +1,6 @@
-import type { Actor, CaseEvent, CaseSnapshot, LmsEvent } from '@demo/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import type { Actor, CaseEvent, CaseSnapshot, LmsEvent } from '@demo/contracts';
 
 const LMS_URL = 'http://localhost:4000';
 

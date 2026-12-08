@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import type { LmsEvent } from './case.ts';
 
 export const LMS_EVENTS_EXCHANGE = 'lms.events';

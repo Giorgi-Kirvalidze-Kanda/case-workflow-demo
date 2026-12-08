@@ -1,7 +1,9 @@
+import { useState, type FormEvent, type ReactNode } from 'react';
+
 import type { CaseSnapshot } from '@demo/contracts';
-import { type FormEvent, type ReactNode, useState } from 'react';
+
+import { useLms, useLmsControl, type CaseDetails, type useCaseAction } from './api.ts';
 import { ApplianceDrawing } from './ApplianceDrawing.tsx';
-import { type CaseDetails, type useCaseAction, useLms, useLmsControl } from './api.ts';
 import { actorLabel, turnOf } from './status.ts';
 
 interface Props {

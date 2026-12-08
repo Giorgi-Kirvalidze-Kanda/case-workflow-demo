@@ -1,9 +1,10 @@
+import { Client, Connection, WorkflowNotFoundError } from '@temporalio/client';
+import amqp from 'amqplib';
+
 import type { LmsEvent } from '@demo/contracts';
 import { LMS_EVENTS_QUEUE, lmsEventSchema } from '@demo/contracts/lms-events';
 import { declareLmsEvents } from '@demo/contracts/lms-topology';
 import { caseWorkflowId, lmsEventReceived } from '@demo/contracts/workflow';
-import { Client, Connection, WorkflowNotFoundError } from '@temporalio/client';
-import amqp from 'amqplib';
 
 const temporal = new Client({
   connection: await Connection.connect({ address: process.env.TEMPORAL_ADDRESS ?? 'localhost:7233' }),

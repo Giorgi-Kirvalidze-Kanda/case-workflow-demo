@@ -1,6 +1,8 @@
 import { createHmac, randomUUID } from 'node:crypto';
-import type { LmsEvent } from '@demo/contracts';
+
 import express from 'express';
+
+import type { LmsEvent } from '@demo/contracts';
 
 /**
  * Stands in for the lab's existing order system. It can be switched off, or made to save an

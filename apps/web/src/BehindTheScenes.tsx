@@ -1,6 +1,8 @@
-import type { CaseStatus } from '@demo/contracts';
 import { useEffect, useState } from 'react';
-import { type CaseDetails, type LmsMode, useLms, useLmsControl } from './api.ts';
+
+import type { CaseStatus } from '@demo/contracts';
+
+import { useLms, useLmsControl, type CaseDetails, type LmsMode } from './api.ts';
 
 const WAITING: Record<CaseStatus, { title: string; text: string }> = {
   records_review: {

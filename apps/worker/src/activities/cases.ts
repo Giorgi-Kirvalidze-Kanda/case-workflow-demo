@@ -1,4 +1,5 @@
 import type { Pool } from 'pg';
+
 import type { CaseActivities } from './types.ts';
 
 /** Activities can run more than once, so every write here is safe to repeat. */

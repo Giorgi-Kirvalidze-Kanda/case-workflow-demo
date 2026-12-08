@@ -1,19 +1,22 @@
 import { fileURLToPath } from 'node:url';
+
+import { WorkflowUpdateFailedError, type WorkflowHandle } from '@temporalio/client';
+import { TestWorkflowEnvironment } from '@temporalio/testing';
+import { bundleWorkflowCode, Worker, type WorkflowBundleWithSourceMap } from '@temporalio/worker';
+import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
+
 import type { CaseSnapshot, LmsEvent, Notification } from '@demo/contracts';
 import {
   acceptRecords,
   addRecords,
   cancelCase,
-  type CaseInput,
   lmsEventReceived,
   requestRecords,
   reviewDesign,
   uploadDesign,
+  type CaseInput,
 } from '@demo/contracts/workflow';
-import { type WorkflowHandle, WorkflowUpdateFailedError } from '@temporalio/client';
-import { TestWorkflowEnvironment } from '@temporalio/testing';
-import { bundleWorkflowCode, Worker, type WorkflowBundleWithSourceMap } from '@temporalio/worker';
-import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
+
 import type { CaseActivities, LmsActivities } from '../src/activities/types.ts';
 import type { caseWorkflow } from '../src/case-workflow.ts';
 

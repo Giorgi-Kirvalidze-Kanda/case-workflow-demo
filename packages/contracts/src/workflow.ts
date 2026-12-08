@@ -1,4 +1,5 @@
 import { defineSignal, defineUpdate } from '@temporalio/workflow';
+
 import type { CaseSnapshot, LmsEvent } from './case.ts';
 
 export const CASE_TASK_QUEUE = 'cases';

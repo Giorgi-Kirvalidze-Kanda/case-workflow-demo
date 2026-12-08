@@ -1,7 +1,9 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { LMS_EVENTS_EXCHANGE, lmsEventSchema } from '@demo/contracts/lms-events';
+
 import type { ConfirmChannel } from 'amqplib';
 import express, { Router } from 'express';
+
+import { LMS_EVENTS_EXCHANGE, lmsEventSchema } from '@demo/contracts/lms-events';
 
 /** Checks the event, stores it in the queue and answers. The consumer does the rest. */
 export function lmsWebhook({ channel, secret }: { channel: ConfirmChannel; secret: string }) {
