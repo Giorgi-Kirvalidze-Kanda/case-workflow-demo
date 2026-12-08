@@ -1,6 +1,6 @@
 # Case workflow demo
 
-A dental lab case, from submission to shipping, run as one Temporal workflow. Doctors, lab staff and an unreliable order system (LMS) all act on the same case, and the screen lets you play each of them.
+A dental lab case, from submission to shipping, run as one Temporal workflow. Doctors, lab staff and an unreliable order system (LMS) all act on the same case, and the screen shows whose turn it is and what Temporal is doing at that moment.
 
 All data is made up.
 
@@ -19,7 +19,7 @@ Tests need Node 22: `npm ci && npm test`. The reminder test skips time, so two w
 ## Things to try
 
 1. **The LMS is down.** Switch it to "Offline" and approve a design. The order retries until the LMS is back.
-2. **The answer gets lost.** Choose "Saves the order, then drops the connection" and approve a design. The LMS is asked twice and creates one order.
+2. **The answer gets lost.** Choose "Loses its answer" and approve a design. The LMS is asked twice and creates one order.
 3. **The worker stops.** Run `docker compose stop worker` in the middle of a case, then `docker compose start worker`. The case continues where it was.
 4. **The doctor doesn't answer.** Leave a design unapproved. Reminders go out every 30 seconds (three days in real life), then the lab is asked to call the clinic.
 5. **Cancelling too late.** Run `docker compose stop consumer`, start production in the LMS, then cancel the case. Our side doesn't know about production yet, but the LMS refuses. Start the consumer again and the waiting event arrives.
