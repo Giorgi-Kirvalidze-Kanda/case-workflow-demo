@@ -1,0 +1,62 @@
+x-app: &app
+  image: case-workflow-demo
+  build: .
+  init: true
+  restart: unless-stopped
+  environment: &env
+    DATABASE_URL: postgres://demo:demo@postgres:5432/demo
+    TEMPORAL_ADDRESS: temporal:7233
+    RABBITMQ_URL: amqp://rabbitmq:5672
+    LMS_URL: http://lms:4000
+    WEBHOOK_URL: http://api:3000/webhooks/lms
+    LMS_WEBHOOK_SECRET: local-demo-secret
+    REMINDER_AFTER_MS: 30000 # three days in real life
+  depends_on:
+    postgres: { condition: service_healthy }
+    rabbitmq: { condition: service_healthy }
+    temporal: { condition: service_healthy }
+
+services:
+  api:
+    <<: *app
+    command: node_modules/.bin/tsx apps/api/src/main.ts
+    ports: ["127.0.0.1:3000:3000"]
+
+  worker:
+    <<: *app
+    command: node_modules/.bin/tsx apps/worker/src/main.ts
+
+  consumer:
+    <<: *app
+    command: node_modules/.bin/tsx apps/consumer/src/main.ts
+
+  lms:
+    <<: *app
+    command: node_modules/.bin/tsx apps/lms/src/main.ts
+    ports: ["127.0.0.1:4000:4000"]
+
+  temporal:
+    image: temporalio/temporal:1.10.2
+    command: server start-dev --ip 0.0.0.0
+    ports: ["127.0.0.1:7233:7233", "127.0.0.1:8233:8233"]
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "cluster", "health"]
+      interval: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    ports: ["127.0.0.1:15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      retries: 20
+
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: demo, POSTGRES_PASSWORD: demo, POSTGRES_DB: demo }
+    volumes: ["./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -h 127.0.0.1"]
+      interval: 3s
+      retries: 20
