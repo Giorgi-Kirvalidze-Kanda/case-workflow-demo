@@ -43,98 +43,7 @@ export async function caseWorkflow(input: CaseInput): Promise<CaseSnapshot> {
   const state: CaseSnapshot = { ...details, status: 'records_review', revision: 0 };
   let latestLmsEvent: LmsEvent | undefined;
 
-  setHandler(
-    acceptRecords,
-    async () => {
-      await commit('lab', 'Accepted the records', { status: 'designing' });
-      return state;
-    },
-    { validator: () => requireStatus('records_review') },
-  );
-
-  setHandler(
-    requestRecords,
-    async ({ message }) => {
-      await commit('lab', `Asked for more records: ${message}`, {
-        status: 'records_requested',
-        recordsRequest: message,
-      });
-      return state;
-    },
-    { validator: (_request) => requireStatus('records_review') },
-  );
-
-  setHandler(
-    addRecords,
-    async ({ files }) => {
-      await commit('doctor', `Added ${files.join(', ')}`, {
-        status: 'records_review',
-        records: [...state.records, ...files],
-        recordsRequest: undefined,
-      });
-      return state;
-    },
-    { validator: (_request) => requireStatus('records_requested') },
-  );
-
-  setHandler(
-    uploadDesign,
-    async ({ fileName }) => {
-      const version = (state.design?.version ?? 0) + 1;
-      await commit('lab', `Sent design version ${version} for approval`, {
-        status: 'doctor_review',
-        design: { version, fileName },
-        changeRequest: undefined,
-      });
-      return state;
-    },
-    { validator: (_request) => requireStatus('designing') },
-  );
-
-  setHandler(
-    reviewDesign,
-    async (review) => {
-      if (review.decision === 'approve') {
-        await commit('doctor', `Approved design version ${review.version}`, { status: 'ordering' });
-      } else {
-        await commit('doctor', `Asked for changes: ${review.comment}`, {
-          status: 'designing',
-          changeRequest: review.comment,
-        });
-      }
-      return state;
-    },
-    {
-      validator: ({ version }) => {
-        requireStatus('doctor_review');
-        if (version !== state.design?.version) {
-          throw notAllowed(`The lab has sent version ${state.design?.version}. Review that one instead.`);
-        }
-      },
-    },
-  );
-
-  setHandler(
-    cancelCase,
-    async ({ reason }) => {
-      if (state.status === 'ordered' && (await cancelLmsOrder(state.orderId!)) === 'too_late') {
-        throw notAllowed('The case can no longer be cancelled because production has already started.');
-      }
-      // The LMS also reports the cancellation, and that event may have arrived first.
-      if (state.status !== 'cancelled') {
-        await commit('doctor', `Cancelled the case: ${reason}`, { status: 'cancelled' });
-      }
-      return state;
-    },
-    {
-      validator: (_request) =>
-        requireStatus('records_review', 'records_requested', 'designing', 'doctor_review', 'ordered'),
-    },
-  );
-
-  setHandler(lmsEventReceived, (event) => {
-    if (event.sequence > (latestLmsEvent?.sequence ?? 0)) latestLmsEvent = event;
-  });
+  registerHandlers();
 
   try {
     await commit('doctor', 'Submitted the case');
@@ -162,10 +71,18 @@ export async function caseWorkflow(input: CaseInput): Promise<CaseSnapshot> {
     await notify('doctor', `design-${version}-ready`, `Design version ${version} is ready for your approval`);
     for (let reminder = 1; reminder <= MAX_REMINDERS; reminder++) {
       if (await waitUntil(answered, reminderAfterMs)) return;
-      await notify('doctor', `design-${version}-reminder-${reminder}`, `Design version ${version} is still waiting for you`);
+      await notify(
+        'doctor',
+        `design-${version}-reminder-${reminder}`,
+        `Design version ${version} is still waiting for you`,
+      );
     }
     if (await waitUntil(answered, reminderAfterMs)) return;
-    await notify('lab', `design-${version}-call-clinic`, 'The doctor has not answered. Please call the clinic');
+    await notify(
+      'lab',
+      `design-${version}-call-clinic`,
+      'The doctor has not answered. Please call the clinic',
+    );
     await waitUntil(answered);
   }
 
@@ -186,7 +103,106 @@ export async function caseWorkflow(input: CaseInput): Promise<CaseSnapshot> {
       applied = sequence;
       await commit('lms', lmsMessage(status, trackingNumber), { status, trackingNumber });
     }
-    await notify('doctor', 'shipped', `Your appliance is on its way. Tracking number: ${state.trackingNumber ?? 'pending'}`);
+    await notify(
+      'doctor',
+      'shipped',
+      `Your appliance is on its way. Tracking number: ${state.trackingNumber ?? 'pending'}`,
+    );
+  }
+
+  function registerHandlers() {
+    setHandler(
+      acceptRecords,
+      async () => {
+        await commit('lab', 'Accepted the records', { status: 'designing' });
+        return state;
+      },
+      { validator: () => requireStatus('records_review') },
+    );
+
+    setHandler(
+      requestRecords,
+      async ({ message }) => {
+        await commit('lab', `Asked for more records: ${message}`, {
+          status: 'records_requested',
+          recordsRequest: message,
+        });
+        return state;
+      },
+      { validator: (_request) => requireStatus('records_review') },
+    );
+
+    setHandler(
+      addRecords,
+      async ({ files }) => {
+        await commit('doctor', `Added ${files.join(', ')}`, {
+          status: 'records_review',
+          records: [...state.records, ...files],
+          recordsRequest: undefined,
+        });
+        return state;
+      },
+      { validator: (_request) => requireStatus('records_requested') },
+    );
+
+    setHandler(
+      uploadDesign,
+      async ({ fileName }) => {
+        const version = (state.design?.version ?? 0) + 1;
+        await commit('lab', `Sent design version ${version} for approval`, {
+          status: 'doctor_review',
+          design: { version, fileName },
+          changeRequest: undefined,
+        });
+        return state;
+      },
+      { validator: (_request) => requireStatus('designing') },
+    );
+
+    setHandler(
+      reviewDesign,
+      async (review) => {
+        if (review.decision === 'approve') {
+          await commit('doctor', `Approved design version ${review.version}`, { status: 'ordering' });
+        } else {
+          await commit('doctor', `Asked for changes: ${review.comment}`, {
+            status: 'designing',
+            changeRequest: review.comment,
+          });
+        }
+        return state;
+      },
+      {
+        validator: ({ version }) => {
+          requireStatus('doctor_review');
+          if (version !== state.design?.version) {
+            throw notAllowed(`The lab has sent version ${state.design?.version}. Review that one instead.`);
+          }
+        },
+      },
+    );
+
+    setHandler(
+      cancelCase,
+      async ({ reason }) => {
+        if (state.status === 'ordered' && (await cancelLmsOrder(state.orderId!)) === 'too_late') {
+          throw notAllowed('The case can no longer be cancelled because production has already started.');
+        }
+        // The LMS also reports the cancellation, and that event may have arrived first.
+        if (state.status !== 'cancelled') {
+          await commit('doctor', `Cancelled the case: ${reason}`, { status: 'cancelled' });
+        }
+        return state;
+      },
+      {
+        validator: (_request) =>
+          requireStatus('records_review', 'records_requested', 'designing', 'doctor_review', 'ordered'),
+      },
+    );
+
+    setHandler(lmsEventReceived, (event) => {
+      if (event.sequence > (latestLmsEvent?.sequence ?? 0)) latestLmsEvent = event;
+    });
   }
 
   async function commit(actor: Actor, message: string, change: Partial<CaseSnapshot> = {}) {
