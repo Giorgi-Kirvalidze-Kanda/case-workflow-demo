@@ -28,7 +28,7 @@ export function App() {
   return (
     <div className="app">
       <aside className="cases">
-        <h1>Airway cases</h1>
+        <h1>Lab cases</h1>
         <button className="primary" onClick={submitCase} disabled={submit.isPending}>
           Submit a sample case
         </button>
