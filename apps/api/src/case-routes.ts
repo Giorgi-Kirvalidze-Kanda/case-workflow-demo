@@ -13,6 +13,7 @@ import {
 import type { CaseSnapshot } from '@demo/contracts';
 import { type Client, WorkflowNotFoundError } from '@temporalio/client';
 import type { UpdateDefinition } from '@temporalio/common';
+import { tsToMs } from '@temporalio/common/lib/time';
 import { type Request, Router } from 'express';
 import type { Pool } from 'pg';
 import { z } from 'zod';
@@ -107,6 +108,7 @@ async function pendingActivities(temporal: Client, caseId: string) {
       name: activity.activityType?.name,
       attempt: activity.attempt,
       lastError: activity.lastFailure?.message,
+      nextAttemptAt: activity.nextAttemptScheduleTime && tsToMs(activity.nextAttemptScheduleTime),
     }));
   } catch (error) {
     if (error instanceof WorkflowNotFoundError) return [];
