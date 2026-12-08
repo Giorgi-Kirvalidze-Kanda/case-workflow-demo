@@ -1,0 +1,11 @@
+{
+  "name": "@demo/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/case.ts",
+    "./workflow": "./src/workflow.ts"
+  },
+  "dependencies": { "@temporalio/workflow": "1.27.0" }
+}
