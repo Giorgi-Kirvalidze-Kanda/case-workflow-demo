@@ -40,7 +40,16 @@ flowchart LR
   consumer -- signal --> temporal
 ```
 
-The main file is [`case-workflow.ts`](apps/worker/src/case-workflow.ts). Its tests are in [`case-workflow.test.ts`](apps/worker/test/case-workflow.test.ts).
+Start with [`case-workflow.ts`](apps/worker/src/case-workflow.ts), then its [tests](apps/worker/test/case-workflow.test.ts).
+
+| Folder               | What it does                                                        |
+| -------------------- | ------------------------------------------------------------------- |
+| `apps/worker`        | The case workflow and its activities                                |
+| `apps/api`           | HTTP API and the LMS webhook                                        |
+| `apps/consumer`      | Passes LMS events from RabbitMQ to the right workflow               |
+| `apps/lms`           | A stand-in for the lab's order system that can be broken on purpose |
+| `apps/web`           | The React screen                                                    |
+| `packages/contracts` | Types and message names shared by the services                      |
 
 ## Decisions
 
